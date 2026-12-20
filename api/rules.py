@@ -227,8 +227,8 @@ def _argue(agent: AgentId, run: RunState, sent: Units, move: Move, remark: str) 
         ask = f"Open a warm room for {sim.WARM_ROOM * count} people in {place} with {what}{origin}."
     else:
         reason = (f"{place} has {ELDERLY[target]} elderly residents." if agent == "residents" else
-                  f"{units(count, kind)} can reach {place} in {sim.arrival(sim.district(run.city, target), kind):g} hours "
-                  f"and shelter {sim.BUS_SEATS * count} people.")
+                  f"{units(sent.get((kind, target), 0) + count, kind)} can reach {place} in {sim.arrival(sim.district(run.city, target), kind):g} hours "
+                  f"and shelter {sim.BUS_SEATS * (sent.get((kind, target), 0) + count)} people.")
     if any(e.kind == "road_closed" and e.district != target for e in run.news):
         ask = "We can still " + ask[0].lower() + ask[1:]
     request = Request(kind=kind, count=sent.get((kind, target), 0) + count, target=target, why=(remark or reason or ask)[:200])
