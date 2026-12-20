@@ -18,11 +18,12 @@ Open http://localhost:3000. The first start installs dependencies and builds the
 
 Without a key the app runs in **Demo mode**: rule-based agents, no AI, labelled on screen.
 
-1. Create a key in [Google AI Studio](https://aistudio.google.com).
-2. Copy `.env.example` to `.env` and paste the key after `GEMINI_API_KEY=`.
-3. Run `npm start` again.
+Copy `.env.example` to `.env`, fill in one option, and run `npm start` again.
 
-An uninterrupted run is designed to take 10 AI calls, and an incident adds 6. A run stops at 25. Check your own daily limit in AI Studio.
+- **[FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi)** (a local app that routes to free models): start it, copy its unified key into `LLM_API_KEY`, and check that `LLM_BASE_URL` matches the address the app shows.
+- **Google Gemini:** create a key in [Google AI Studio](https://aistudio.google.com) and paste it into `GEMINI_API_KEY`.
+
+An uninterrupted run is designed to take 10 AI calls, and an incident adds 6. A run stops at 25. Free providers have their own daily limits.
 
 ## How it works
 
@@ -42,6 +43,6 @@ npm test
 
 ## Built with
 
-Next.js, React, TypeScript, Tailwind CSS, Three.js, FastAPI, Pydantic, SQLite and the Gemini API.
+Next.js, React, TypeScript, Tailwind CSS, Three.js, FastAPI, Pydantic, SQLite, and either FreeLLMAPI or the Gemini API.
 
 The idea, design and code were developed with help from Claude Code, an AI coding tool. The idea review in [docs/STRESS_TEST.md](docs/STRESS_TEST.md) was simulated by AI and is not feedback from real people.
