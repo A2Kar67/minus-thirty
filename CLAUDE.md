@@ -7,7 +7,6 @@ Built for GenHacks (submission window 1 Nov – 26 Dec 2026). Full spec: `docs/S
 ## Commands (repo root)
 - `npm start` – installs what is missing, starts API (:8000) and web (:3000)
 - `npm test` – backend tests (pytest) and frontend type check
-Status: planned in the spec, not implemented until stage 3. Remove this line when they work.
 
 ## Architecture
 ```

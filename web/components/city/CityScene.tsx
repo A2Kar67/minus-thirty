@@ -377,7 +377,8 @@ export default function CityScene({ view, lowPower, onLost }: { view: CityView; 
       gl={{ antialias: true, powerPreference: lowPower ? "low-power" : "default" }}
       onCreated={({ gl }) => {
         gl.setClearColor("#0f1a2a");
-        gl.domElement.addEventListener("webglcontextlost", onLost, { once: true });
+        // Removing the scene also drops its context; only a loss on a visible canvas is a failure.
+        gl.domElement.addEventListener("webglcontextlost", () => { if (gl.domElement.isConnected) onLost(); });
       }}
       aria-hidden
     >

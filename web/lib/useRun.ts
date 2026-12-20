@@ -89,7 +89,10 @@ export function useRun() {
     };
   }, [id, finished]);
 
+  const starting = useRef(false);
   const start = useCallback(async () => {
+    if (starting.current) return; // a second click must not pay for a second run
+    starting.current = true;
     setLoad("starting");
     setLoadError(null);
     try {
@@ -105,6 +108,8 @@ export function useRun() {
     } catch (e) {
       setLoadError(text(e));
       setLoad("none");
+    } finally {
+      starting.current = false;
     }
   }, []);
 
