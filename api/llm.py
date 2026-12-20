@@ -16,6 +16,7 @@ from pydantic import BaseModel, ValidationError
 
 ENV_FILE = Path(__file__).resolve().parent.parent / ".env"
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_THINKING = "high"  # minimal, low, medium or high: deeper is slower
 TIMEOUT_SECONDS = 60
 DEFAULT_BASE_URL = "http://127.0.0.1:31415/v1"
 DEFAULT_COMPATIBLE_MODEL = "auto:smart"
@@ -27,6 +28,10 @@ T = TypeVar("T", bound=BaseModel)
 
 class ProviderError(Exception):
     """A short plain-English message that is safe to show."""
+
+    def __init__(self, message: str, temporary: bool = False) -> None:
+        super().__init__(message)
+        self.temporary = temporary  # a server-side hiccup that a second attempt often fixes
 
 
 class InvalidOutput(Exception):
@@ -65,7 +70,7 @@ async def complete(system: str, prompt: str, schema: type[T]) -> T:
     try:
         text = await (_compatible if compatible else _gemini)(key, system, prompt, schema)
     except Exception as error:  # every provider failure becomes one safe sentence
-        failure = ProviderError(_explain(error, "LLM" if compatible else "GEMINI"))
+        failure = ProviderError(_explain(error, "LLM" if compatible else "GEMINI"), temporary=(_status(error) or 0) >= 500)
     if failure:
         raise failure  # raised outside the handler, so the raw provider error is not attached
     try:
@@ -80,6 +85,7 @@ async def _gemini(key: str, system: str, prompt: str, schema: type[BaseModel]) -
     try:
         interaction = await client.aio.interactions.create(
             model=model(), input=prompt, system_instruction=system, store=False, automatic_continuation=False,
+            generation_config={"thinking_level": _setting("GEMINI_THINKING") or DEFAULT_THINKING},
             response_format={"type": "text", "mime_type": "application/json", "schema": schema.model_json_schema()})
         return interaction.output_text
     finally:
@@ -109,8 +115,12 @@ def _json_part(text: str) -> str:
     return text[start:start + json.JSONDecoder().raw_decode(text[start:])[1]]
 
 
+def _status(error: Exception) -> int | None:
+    return getattr(error, "status_code", None) or getattr(getattr(error, "response", None), "status_code", None)
+
+
 def _explain(error: Exception, prefix: str) -> str:
-    status = getattr(error, "status_code", None) or getattr(getattr(error, "response", None), "status_code", None)
+    status = _status(error)
     raw = str(error).lower()
     if status == 429:
         return "The AI quota is used up for now. Wait a little, then press Retry."

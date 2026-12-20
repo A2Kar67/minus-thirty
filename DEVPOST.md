@@ -21,7 +21,7 @@ You can type an incident in plain words, and the agents revise the plan. Nothing
 - **Web:** Next.js, React, TypeScript, Tailwind CSS. The 3D city is drawn with Three.js through React Three Fiber.
 - **Server:** FastAPI, Pydantic and SQLite. Every step is a saved event streamed to the browser, so a reload continues the same run.
 - **Agents:** structured answers are validated; an unreadable one gets one retry. A run stops at 25 calls.
-- **Model:** [the provider and model actually used in the video].
+- **Model:** Google Gemini, [gemini-helium or gemini-3.5-flash-lite: the one in the video]. Before each turn, code tests single changes to the plan and tells the agents what each would cost; the agents choose what to argue.
 - **Simulation:** a simple building-cooling formula for eight districts over 24 hours, in half-hour steps.
 
 ## Challenges we ran into
@@ -40,7 +40,7 @@ Let an emergency planner try it and tell us what is wrong. Then let a class or a
 The city and its parameters are illustrative. No emergency service has tested it. It must not be used to run a real emergency.
 
 ## Tools and AI disclosure
-Next.js, React, TypeScript, Tailwind CSS, Three.js, React Three Fiber, Sofia Sans, FastAPI, Uvicorn, Pydantic, SQLite, HTTPX, Google Gen AI SDK, [FreeLLMAPI and the models it used].
+Next.js, React, TypeScript, Tailwind CSS, Three.js, React Three Fiber, Sofia Sans, FastAPI, Uvicorn, Pydantic, SQLite, HTTPX, Google Gen AI SDK, [FreeLLMAPI, only if you used it].
 Claude Code, an AI coding tool, helped with the idea, design, code and drafts of this text. The team [describe your own part truthfully]. The project was started on 20 December 2026, during the hackathon.
 
 ## Before you submit

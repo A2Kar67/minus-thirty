@@ -23,7 +23,7 @@ export function HowItWorks({ open, onClose, flat, onFlat, canFlat }: {
           <dt>What is AI</dt>
           <dd>Four services and a dispatcher. Each service sees its own facts, asks for equipment and objects. The dispatcher writes the plan. In Demo mode the same roles follow fixed rules and no AI is used; the screen says so.</dd>
           <dt>What is code</dt>
-          <dd>Every temperature, forecast and check. Anything marked &ldquo;Simulation check&rdquo; is calculated, never written by an agent.</dd>
+          <dd>Every temperature, forecast and check. Anything marked &ldquo;Simulation check&rdquo; is calculated, never written by an agent. Before each turn the code also tests single changes to the plan and tells the agents what each would cost; they choose what to argue for.</dd>
           <dt>How a building cools</dt>
           <dd>
             <code>T<sub>next</sub> = T<sub>eq</sub> + (T − T<sub>eq</sub>) × e<sup>−Δt / τ</sup></code>

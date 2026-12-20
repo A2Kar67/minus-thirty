@@ -25,10 +25,17 @@ Copy `.env.example` to `.env`, fill in one option, and run `npm start` again.
 
 An uninterrupted run is designed to take 10 AI calls, and an incident adds 6. A run stops at 25. Free providers have their own daily limits.
 
+On 20 December 2026 we tried two Gemini models on the same story, a few runs each:
+
+| Settings | Good for | What we saw |
+|---|---|---|
+| `GEMINI_MODEL=gemini-3.5-flash-lite`, `GEMINI_THINKING=high` (default) | everyday use | About 2.5 minutes with one incident. Clear arguments, sometimes clumsy. |
+| `GEMINI_MODEL=gemini-helium`, `GEMINI_THINKING=low` | recording a demo | Sharper arguments. The free tier allowed only 20 calls a day, about one run. |
+
 ## How it works
 
 1. Each advocate (medical, heat and power, transport, residents) knows facts the others do not.
-2. They state needs, object and trade. The dispatcher writes a plan from what was said.
+2. Before each turn, code tests single changes to the plan and tells the agent what each would cost. The agents state needs, object and trade. The dispatcher writes a plan from what was said.
 3. Ordinary code, not AI, simulates 24 hours and rejects plans that break the rules.
 4. You can type an incident in plain words. The agents must revise the plan.
 5. After you approve, the plan is compared with two simple plans and with doing nothing, including where the agents do worse.

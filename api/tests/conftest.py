@@ -4,4 +4,5 @@ import os
 os.environ["LLM_API_KEY"] = ""
 os.environ["GEMINI_API_KEY"] = ""
 os.environ["GEMINI_MODEL"] = "test-model"
+os.environ["GEMINI_THINKING"] = ""
 os.environ["DEMO_DELAY_SECONDS"] = "0"

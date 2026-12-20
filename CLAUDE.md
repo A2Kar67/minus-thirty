@@ -16,6 +16,8 @@ api/  FastAPI
   sim.py          deterministic heat and equipment model; no AI
   agents/         4 advocates + dispatcher, one file for prompts
   orchestrator.py rounds, call budget, event log
+  moves.py        tests single changes to a plan in the simulation
+  briefing.py     turns those results into facts for the AI agents
   llm.py          the only file that talks to the AI provider
   rules.py        Demo mode agents (no key)
   store.py        SQLite: runs and events

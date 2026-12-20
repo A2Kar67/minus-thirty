@@ -3,7 +3,7 @@ import asyncio
 
 import pytest
 
-from api import sim
+from api import orchestrator, sim
 from api.llm import InvalidOutput, ProviderError
 from api.models import CityState, Plan
 from api.orchestrator import Conflict
@@ -291,3 +291,19 @@ def test_state_survives_a_restart(tmp_path):
 
     run = asyncio.run(first())
     asyncio.run(second(run))
+
+
+@pytest.mark.parametrize("faults,calls,ends", [
+    ({3: "busy"}, 11, "awaiting_approval"), ({3: "busy", 4: "busy"}, 12, "awaiting_approval"),
+    ({3: "busy", 4: "busy", 5: "busy"}, 5, "error")])
+def test_provider_hiccups_are_retried_twice_and_counted(monkeypatch, faults, calls, ends):
+    monkeypatch.setattr(orchestrator, "HICCUP_WAITS", (0, 0))
+
+    async def main():
+        ai = FakeAI({n: ProviderError(text, temporary=True) for n, text in faults.items()})
+        orch = make(ai)
+        run = orch.start("ai")
+        await settle(orch, run)
+        assert types(orch, run)[-1] == ends
+        assert len(ai.calls) == calls == last(orch, run, "budget")["calls_used"]
+    asyncio.run(main())

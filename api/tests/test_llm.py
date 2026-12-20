@@ -60,6 +60,7 @@ def test_request_shape_and_truncation(server):
     body = seen["body"]
     assert body["model"] == "test-model" and body["system_instruction"] == "be brief"
     assert body["input"] == "hello" and body["store"] is False
+    assert body["generation_config"]["thinking_level"] == "high"
     assert body["response_format"]["type"] == "text"
     assert body["response_format"]["mime_type"] == "application/json"
     assert body["response_format"]["schema"]["title"] == "AdvocateReply"
@@ -82,6 +83,7 @@ def test_provider_errors_are_plain_and_never_leak(server, status, message, words
         call()
     assert words in str(error.value)
     assert "project-key" not in str(error.value) and message not in str(error.value)
+    assert error.value.temporary == (status >= 500)
     assert seen["count"] == 1  # no hidden retries: every request is in the budget
 
 

@@ -17,6 +17,7 @@ from .store import NewEvent, Store
 log = logging.getLogger(__name__)
 
 CALL_LIMIT = 25
+HICCUP_WAITS = (2.0, 8.0)  # seconds before the second and the third attempt when the provider is overloaded
 INCIDENT_CALLS = 6  # one to read the text, four advocates, one revised plan
 MAX_RUNNING = 5
 
@@ -139,9 +140,11 @@ class Orchestrator:
 
     async def _call(self, run_id: str, run: RunState, agent: AgentId, schema: type[BaseModel],
                     demo: Callable[[], BaseModel], prompt: Callable[[], tuple[str, str]]) -> BaseModel:
-        """One agent call, with one more attempt if the answer is unreadable. Every attempt counts."""
+        """One agent call. One more attempt after an unreadable answer, up to two after provider hiccups. Every attempt counts."""
         is_demo = self.store.mode(run_id) == "demo"
-        for used in (run.calls_used + 1, run.calls_used + 2):
+        used, unreadable, waits = run.calls_used, 0, list(HICCUP_WAITS)
+        while unreadable < 2:
+            used += 1
             if used > CALL_LIMIT:
                 raise Stop(f"This run reached its limit of {CALL_LIMIT} agent calls. Start a new run.", retryable=False)
             self.store.append(run_id, ("agent_thinking", agent, {}))
@@ -154,6 +157,13 @@ class Orchestrator:
                     reply = await self.complete(*prompt(), schema)
             except llm.InvalidOutput:
                 self.store.append(run_id, budget)
+                unreadable += 1
+                continue
+            except llm.ProviderError as error:
+                self.store.append(run_id, budget)
+                if not error.temporary or not waits:
+                    raise
+                await asyncio.sleep(waits.pop(0))
                 continue
             except Exception:
                 self.store.append(run_id, budget)

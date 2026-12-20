@@ -34,6 +34,7 @@ Errors are `{"detail": "plain sentence"}`.
 4. `awaiting_approval`. An incident at any time before approval is applied after the current call, then one `incident` round and a revised plan.
 5. `approved`, then `result` with outcomes agents, first_come, largest_first, no_action.
 
-A clean run takes 10 calls. An incident adds 6. Hard stop 25 per run. Calls run one at a time.
+A clean run takes 10 calls. An incident adds 6. Hard stop 25 per run. Calls run one at a time. An unreadable answer gets one more attempt. A provider hiccup (HTTP 5xx) gets two, after 2 and 8 seconds. Every attempt counts.
 Forecasts are requested in a field of the advocate reply (max 2) and answered by `sim.py`; the next agent and later rounds see them. They cost no extra AI call.
+Before each AI turn `briefing.py` tells the agent how its duty stands and which single changes the simulation tested, with their price. The dispatcher sees the best change for each duty. The agents choose; code does not write their messages or plans.
 `agent_thinking` is emitted before a call and `budget` after it.

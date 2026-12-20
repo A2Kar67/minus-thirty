@@ -24,6 +24,8 @@ Before recording, replace every [bracket] with what you see in a real AI run. Ne
 
 ## Demo video, up to 3 minutes
 
+For the sharpest discussion set `GEMINI_MODEL=gemini-helium` and `GEMINI_THINKING=low` in `.env`. On the free tier that is about one run a day, so rehearse with the default model first. Film every attempt.
+
 Use the real AI mode, with "AI agents" visible at the top. If you cut waiting time, write "sped up" on the screen. Record at 1440x900 or larger. The two speakers can take turns.
 
 | Time | On screen | Say |
