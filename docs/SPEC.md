@@ -1,6 +1,6 @@
 # Minus Thirty: design
 
-Status: waiting for the user's approval.
+Status: approved by the user on 20 December 2026. Exact rules: `docs/CONTRACTS.md`.
 
 ## Why
 In November 2022 boilers failed at the Ekibastuz power plant in Kazakhstan during severe frost and a state of emergency was declared
@@ -41,7 +41,7 @@ Incident text is mapped to allowed effects: road closed, equipment lost or added
 Eight fictional districts, 24 hours, 30-minute steps. Outdoor temperature -30 °C.
 `T_next = T_eq + (T - T_eq) * exp(-dt / tau)`, where `T_eq` is outdoor temperature plus the gain from working heat sources.
 `tau` is illustrative and varies by building type. A [TU Delft lecture](https://ocw.tudelft.nl/?p=41341) gives roughly 10–200 hours for houses. Example: from 20 °C to 5 °C at -30 °C takes about 0.36 `tau`.
-Equipment: 6 mobile heaters, 3 generators, 4 crews, 10 buses. One unit is in one place; travel takes time; closed roads block it.
+Equipment: 6 mobile heaters, 3 generators, 4 crews, 10 buses. One unit is in one place; travel takes time; heavy units cannot pass closed roads.
 Measures: person-hours below 12 °C, districts with pipe risk below 5 °C, hospital hours without power.
 Comparison plans: serve requests in order received; largest population first. Same starting state and incidents.
 

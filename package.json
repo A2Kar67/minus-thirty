@@ -1,0 +1,10 @@
+{
+  "name": "minus-thirty",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/start.mjs",
+    "dev": "node scripts/start.mjs --dev",
+    "test": "node scripts/test.mjs"
+  }
+}
