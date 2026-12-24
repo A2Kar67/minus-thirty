@@ -10,7 +10,7 @@ from .agents import prompts
 from .agents.schemas import AdvocateReply, DispatchReply, IncidentReply
 from .city import ADVOCATES, CALL_ORDER, initial_state
 from .incidents import NO_CHANGE, NOT_UNDERSTOOD, describe, read_incident
-from .models import AgentId, Assignment, CityState, Effect, Mode, Plan
+from .models import AgentId, Assignment, CityState, Effect, Mode, Order, Plan
 from .runstate import RunState, next_step, rebuild
 from .store import NewEvent, Store
 
@@ -26,6 +26,10 @@ Complete = Callable[[str, str, type[BaseModel]], Awaitable[BaseModel]]
 
 class Conflict(Exception):
     """The request does not fit the state of the run. The message is shown to the user."""
+
+
+class BadPlan(Exception):
+    """The person's own plan breaks a rule. The message is shown to the user."""
 
 
 class Stop(Exception):
@@ -69,6 +73,17 @@ class Orchestrator:
         else:  # the worker, or Retry after an error, picks it up before its next call
             self.store.append(run_id, received)
 
+    def save_player_plan(self, run_id: str, orders: list[Order]) -> None:
+        """The person's own plan follows the same rules as the agents' plan. It can be replaced until approval."""
+        if self.store.status(run_id) == "approved":
+            raise Conflict("The run is over, so your plan can no longer change.")
+        run = rebuild(self.store.events(run_id))
+        plan = Plan(version=run.player.version + 1 if run.player else 1, summary="Your own plan.",
+                    assignments=[Assignment(**o.model_dump(), why="Your choice") for o in orders])
+        if broken := sim.check(run.city, plan.assignments):
+            raise BadPlan(" ".join(v.message for v in broken))
+        self.store.append(run_id, ("player_plan", None, {"plan": plan.model_dump()}))
+
     def approve(self, run_id: str, version: int) -> None:
         if self.store.status(run_id) != "awaiting_approval":
             raise Conflict("There is no plan waiting for approval right now.")
@@ -77,6 +92,7 @@ class Orchestrator:
             raise Conflict(f"That plan is out of date. Version {run.awaiting} is waiting for approval.")
         outcomes = [
             sim.outcome(run.city, run.plan, "agents", "Agents' plan"),
+            *([sim.outcome(run.city, run.player, "you", "Your plan")] if run.player else []),
             sim.outcome(run.city, sim.first_come(run.city, CALL_ORDER), "first_come", "First call, first served"),
             sim.outcome(run.city, sim.largest_first(run.city), "largest_first", "Largest district first"),
             sim.no_action(run.city)]

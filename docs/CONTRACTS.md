@@ -8,6 +8,7 @@ Types: `api/models.py` and `web/lib/types.ts`. Event payloads: the `RunEvent` un
 | `GET /api/runs/{id}` | `RunView`; 404 |
 | `GET /api/runs/{id}/stream?after=<seq>` | SSE; `id:` is `seq`, unnamed events, `data:` is an `Event`. Honours `Last-Event-ID`. `: ping` every 15 s. Closes after `result`. |
 | `POST /api/runs/{id}/incidents` `IncidentIn` | 202 `{"ok": true}`; 409 after approval; 422 bad text |
+| `POST /api/runs/{id}/my-plan` `PlayerPlanIn` | 200 `{"ok": true}`; the person's own plan, replaceable until approval; 409 after approval; 422 with the broken rules |
 | `POST /api/runs/{id}/approve` `ApproveIn` | 200 `{"ok": true}`; 409 if not awaiting, or version is stale |
 | `POST /api/runs/{id}/retry` | 202; 409 if status is not `error`; resumes the failed step |
 
@@ -32,7 +33,9 @@ Errors are `{"detail": "plain sentence"}`.
 2. Dispatcher plan, then `plan_checked`. Round 2 `objections`: each advocate reacts once. Dispatcher revises, then checked.
 3. A failed check sends violations to the dispatcher (reason `rejected`), at most 2 times, then a retryable `error`.
 4. `awaiting_approval`. An incident at any time before approval is applied after the current call, then one `incident` round and a revised plan.
-5. `approved`, then `result` with outcomes agents, first_come, largest_first, no_action.
+5. `approved`, then `result` with outcomes agents, you (if the person saved a plan), first_come, largest_first, no_action.
+
+`player_plan` can arrive at any time before approval and never changes the state of the run. It passes the same check as the agents' plan when it is saved. Agents never see it. If a later incident breaks it, it is simulated as it stands: units that cannot arrive or no longer exist do nothing.
 
 A clean run takes 10 calls. An incident adds 6. Hard stop 25 per run. Calls run one at a time. An unreadable answer gets one more attempt. A provider hiccup (HTTP 5xx) gets two, after 2 and 8 seconds. Every attempt counts.
 Forecasts are requested in a field of the advocate reply (max 2) and answered by `sim.py`; the next agent and later rounds see them. They cost no extra AI call.

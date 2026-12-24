@@ -31,6 +31,8 @@ export function HowItWorks({ open, onClose, flat, onFlat, canFlat }: {
           </dd>
           <dt>Limits used</dt>
           <dd>People count as cold below 12 °C. Pipes are at risk below 5 °C unless a crew has drained them.</dd>
+          <dt>You against the agents</dt>
+          <dd>Your plan follows the same rules and goes through the same simulation. The agents never see it. You get one point for each of the four measures where you do better, and so do they. If the points are level, the plan with fewer person-hours in the cold wins.</dd>
           <dt>Who decides</dt>
           <dd>You. No equipment moves until you approve a plan that passed the check.</dd>
         </dl>

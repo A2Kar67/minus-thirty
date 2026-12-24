@@ -22,6 +22,8 @@ In such an event services must share too little equipment before pipes freeze. M
 6. The user approves. Heat returns where equipment goes; a 24-hour timeline can be dragged.
 7. Result: this plan beside two simple plans, with every measure shown, better or worse.
 
+**Added 24 December, You against the agents:** during steps 3 to 6 the person can place the same equipment in the "Your plan" tab. The agents never see it and the person's score stays hidden until the result, which gives one point per measure won; level points are decided by fewer person-hours in the cold.
+
 ## Agents
 | Agent | Duty | Private facts |
 |---|---|---|

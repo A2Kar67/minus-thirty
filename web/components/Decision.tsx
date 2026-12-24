@@ -6,7 +6,7 @@ import { approvable, type RunState } from "@/lib/reducer";
 import { IncidentBox } from "./IncidentBox";
 
 /** The fixed foot of the side panel: the one thing a person can decide right now. */
-export function Decision({ state, runId, onLeave }: { state: RunState; runId: string; onLeave: () => void }) {
+export function Decision({ state, placing, runId, onLeave }: { state: RunState; placing: boolean; runId: string; onLeave: () => void }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<{ seq: number; text: string } | null>(null);
   const version = approvable(state);
@@ -44,12 +44,15 @@ export function Decision({ state, runId, onLeave }: { state: RunState; runId: st
       </div>
     );
   }
+  if (placing && version === null) return null; // the person is busy with their own plan
   return (
     <div>
       <div className={`flex min-h-[4.5rem] items-center justify-between gap-4 border-t border-line px-5 py-3 max-md:min-h-0 max-md:px-4 max-md:py-2 ${version === null ? "max-md:hidden" : ""}`}>
         {version !== null ? (
           <>
-            <p className="text-sm leading-snug">Plan {version} passed the check. Nothing moves until you approve it.</p>
+            <p className="text-sm leading-snug">{state.player ? `The agents' plan ${version} is ready. Approve it to see who planned better.`
+              : placing ? "The agents are ready. Lock in your plan first, or approve theirs without competing."
+              : `Plan ${version} passed the check. Nothing moves until you approve it.`}</p>
             <button type="button" className="btn-main" disabled={busy} onClick={() => void act(() => approve(runId, version))}>{busy ? "Approving" : `Approve plan ${version}`}</button>
           </>
         ) : (
@@ -61,7 +64,7 @@ export function Decision({ state, runId, onLeave }: { state: RunState; runId: st
         )}
       </div>
       {fault && <div className="px-5 pb-3">{fault}</div>}
-      <IncidentBox runId={runId} feed={state.feed} pending={state.pendingIncidents} />
+      {!placing && <IncidentBox runId={runId} feed={state.feed} pending={state.pendingIncidents} />}
     </div>
   );
 }

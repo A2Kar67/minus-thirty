@@ -3,7 +3,7 @@
 Not submitted. Replace every [bracket] first.
 
 **Name:** Minus Thirty
-**Tagline:** AI agents argue over who gets heat first. Physics checks them. You decide.
+**Tagline:** The heating plant failed at -30 °C. Can you save more people than four AI agents?
 **Track:** AI, Agentic Systems, Cybersecurity, and Dev Tools
 **Team:** [both members, added on Devpost]
 **Video:** [YouTube or Vimeo link, embedding on]
@@ -15,7 +15,9 @@ In November 2022 boilers failed at the power plant in Ekibastuz, Kazakhstan, dur
 ## What it does
 You shut down the heating plant of a fictional city at -30 °C. Four AI agents, each with its own duty and private facts, argue over heaters, generators, crews and buses. A dispatcher agent writes a plan. A simulation, which is ordinary code, checks it and sends it back if it breaks a rule.
 
-You can type an incident in plain words, and the agents revise the plan. Nothing moves until you approve it. Then you see the agents' plan beside two simple plans and doing nothing, including the measures where the agents do worse.
+While they argue, you place the same equipment yourself. The agents never see your plan. At the end the same simulation scores both, one point per measure.
+
+You can type an incident in plain words, and the agents revise the plan. Nothing moves until you approve it. Then you see the agents' plan beside yours, two simple plans and doing nothing, including the measures where the agents do worse.
 
 ## How we built it
 - **Web:** Next.js, React, TypeScript, Tailwind CSS. The 3D city is drawn with Three.js through React Three Fiber.

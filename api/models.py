@@ -76,7 +76,7 @@ class Effect(BaseModel):
 
 
 class Outcome(BaseModel):
-    label: Literal["agents", "first_come", "largest_first", "no_action"]
+    label: Literal["agents", "you", "first_come", "largest_first", "no_action"]
     title: str
     plan: Plan
     cold_person_hours: int
@@ -92,6 +92,16 @@ class StartRun(BaseModel):
 
 class IncidentIn(BaseModel):
     text: str = Field(min_length=3, max_length=300)
+
+
+class Order(BaseModel):
+    kind: UnitKind
+    count: int = Field(ge=1, le=20)
+    target: Target
+
+
+class PlayerPlanIn(BaseModel):
+    assignments: list[Order] = Field(max_length=36)  # four kinds, nine places
 
 
 class ApproveIn(BaseModel):

@@ -40,6 +40,7 @@ class RunState:
     calls_used: int = 0
     awaiting: int | None = None
     approved: bool = False
+    player: Plan | None = None  # the person's own plan; the agents never see it
 
 
 def rebuild(events: list[Event]) -> RunState:
@@ -89,6 +90,8 @@ def rebuild(events: list[Event]) -> RunState:
                 run.calls_used = p["calls_used"]
             case "awaiting_approval":
                 run.awaiting = p["version"]
+            case "player_plan":
+                run.player = Plan(**p["plan"])
             case "approved":
                 run.approved = True
             case "error":

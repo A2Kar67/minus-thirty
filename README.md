@@ -1,6 +1,6 @@
 # Minus Thirty
 
-It is -30 °C and the heating plant has just failed. Four AI agents with different duties argue over six heaters, three generators, four crews and ten buses. A physics simulation checks their plan. You decide whether to approve it.
+It is -30 °C and the heating plant has just failed. Four AI agents with different duties argue over six heaters, three generators, four crews and ten buses. You place the same equipment yourself. A physics simulation scores both plans: can you beat the agents?
 
 Minus Thirty is a tabletop exercise for people who plan for winter emergencies, and for students learning how those decisions are made. The city is fictional and its parameters are illustrative. It is not a tool for running a real emergency.
 
@@ -38,7 +38,8 @@ On 20 December 2026 we tried two Gemini models on the same story, a few runs eac
 2. Before each turn, code tests single changes to the plan and tells the agent what each would cost. The agents state needs, object and trade. The dispatcher writes a plan from what was said.
 3. Ordinary code, not AI, simulates 24 hours and rejects plans that break the rules.
 4. You can type an incident in plain words. The agents must revise the plan.
-5. After you approve, the plan is compared with two simple plans and with doing nothing, including where the agents do worse.
+5. While they argue, you make your own plan with the same equipment and rules. The agents never see it.
+6. After you approve, the agents' plan is compared with yours, with two simple plans and with doing nothing, including where the agents do worse.
 
 Design: [docs/SPEC.md](docs/SPEC.md). Rules and API: [docs/CONTRACTS.md](docs/CONTRACTS.md).
 

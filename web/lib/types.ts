@@ -19,6 +19,7 @@ export interface CityState {
   districts: District[]; fleet: Fleet; hospital_battery_hours: number;
 }
 export interface Assignment { kind: UnitKind; count: number; target: Target; why: string }
+export type Order = Omit<Assignment, "why">;
 export interface Plan { version: number; summary: string; assignments: Assignment[] }
 export interface Violation {
   code: "over_fleet" | "road_closed" | "hospital_power" | "bad_target";
@@ -33,7 +34,7 @@ export interface Effect {
   district: DistrictId | null; unit: UnitKind | null; amount: number | null; note: string;
 }
 export interface Outcome {
-  label: "agents" | "first_come" | "largest_first" | "no_action";
+  label: "agents" | "you" | "first_come" | "largest_first" | "no_action";
   title: string; plan: Plan; cold_person_hours: number; pipe_risk_districts: number;
   hospital_hours_without_power: number; temperatures: Record<DistrictId, number[]>;
   plant_restored_hour: number | null;
@@ -58,6 +59,7 @@ export type RunEvent =
   | Base<"incident_rejected", { reason: string }>
   | Base<"budget", { calls_used: number; limit: number }>
   | Base<"awaiting_approval", { version: number }>
+  | Base<"player_plan", { plan: Plan }>
   | Base<"approved", { version: number }>
   | Base<"result", { outcomes: Outcome[] }>
   | Base<"error", { message: string; retryable: boolean }>;

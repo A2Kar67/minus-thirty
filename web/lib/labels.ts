@@ -47,6 +47,7 @@ export const unitText = (kind: UnitKind, n: number) => `${n} ${UNIT[kind][n === 
 
 export const OUTCOME_NAME: Record<Outcome["label"], string> = {
   agents: "Agents' plan",
+  you: "Your plan",
   first_come: "First come, first served",
   largest_first: "Largest district first",
   no_action: "Nothing done",

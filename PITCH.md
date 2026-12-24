@@ -16,11 +16,13 @@ Before recording, replace every [bracket] with what you see in a real AI run. Ne
 >
 > Now change the story. *(type "The bridge to Riverside is closed")* Nobody scripted this run. The agents read it and revise the plan.
 >
+> While they argue, I have the same equipment. Here is my plan, and the agents cannot see it. *(lock in your plan)*
+>
 > And a person decides. *(approve; heat returns)*
 >
-> At the end we compare the agents with two simple plans. Here they are better on [measure] and worse on [measure]. We show both, because that trade-off is what planners need to practise.
+> So who planned better? *(show the score)* [Read the score on the screen.] The same code scored both of us, so nobody gets to argue with the result.
 >
-> Minus Thirty. Rehearse the worst night before it happens.
+> Minus Thirty. Can you beat the agents?
 
 ## Demo video, up to 3 minutes
 
@@ -32,11 +34,12 @@ Use the real AI mode, with "AI agents" visible at the top. If you cut waiting ti
 |---|---|---|
 | 0:00–0:15 | City at night, then click "Shut down the plant" | It is minus thirty and the only heating plant has failed. |
 | 0:15–0:35 | Districts darken, temperatures fall | In November 2022 boilers failed at the power plant in Ekibastuz, Kazakhstan, and a state of emergency was declared. Our city is fictional, but the question is real: who gets help first? |
-| 0:35–1:10 | Discussion. Pause on one objection and one Simulation check | Four agents with different duties and private facts. Point out one real disagreement. |
-| 1:10–1:25 | Plan tab | The dispatcher writes a plan. Code, not AI, checks it. |
-| 1:25–1:55 | Type an incident of your own; the road closes; the plan changes | We can type anything. Show what changed between the two plans. |
+| 0:35–0:55 | "Your plan": place equipment, lock it in | We get the same equipment. Can we save more people than the AI? It cannot see our plan. |
+| 0:55–1:15 | Discussion. Pause on one objection and one Simulation check | Four agents with different duties and private facts. Point out one real disagreement. |
+| 1:15–1:30 | Plan tab | The dispatcher writes a plan. Code, not AI, checks it. |
+| 1:30–1:55 | Type an incident of your own; the road closes; the plan changes | We can type anything. Show what changed between the two plans. |
 | 1:55–2:10 | Approve; vehicles leave | Nothing moves until a person approves. |
-| 2:10–2:35 | Result table, then drag the timeline | Read one measure where agents are better and one where they are worse. |
+| 2:10–2:35 | The score, then the table; switch between both plans on the map | Read the real score, even if you lose. Say why one plan won. |
 | 2:35–2:50 | Architecture picture or CLAUDE.md diagram | Next.js and Three.js in front, FastAPI behind, live events between them. AI argues, code calculates. |
 | 2:50–2:58 | City with the name | Minus Thirty. Built by [names]. |
 
@@ -45,6 +48,8 @@ Upload to YouTube or Vimeo with embedding turned on.
 ## If the judges ask
 
 **Why not just an optimiser?** An optimiser needs one agreed score. Here the duties disagree, and incidents arrive as sentences. We still compare the result with simple non-AI plans.
+
+**Can a person cheat by copying the agents?** Yes, you can open their plan before locking yours. Lock yours first for a fair match.
 
 **Are the agents scripted?** Not in AI mode. Type your own incident to check. Demo mode is rule-based and says so on screen.
 

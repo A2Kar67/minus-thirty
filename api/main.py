@@ -12,8 +12,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse, StreamingResponse
 
 from . import llm
-from .models import ApproveIn, Health, IncidentIn, RunView, StartRun
-from .orchestrator import Conflict, Orchestrator
+from .models import ApproveIn, Health, IncidentIn, PlayerPlanIn, RunView, StartRun
+from .orchestrator import BadPlan, Conflict, Orchestrator
 from .store import Store
 
 PING_SECONDS = 15
@@ -106,6 +106,14 @@ def create_app(orchestrator: Orchestrator | None = None) -> FastAPI:
         if len(text) < 3:
             raise HTTPException(422, "Describe the incident in at least 3 characters.")
         orch.add_incident(run_id, text)
+        return OK
+
+    @app.post("/api/runs/{run_id}/my-plan")
+    async def my_plan(run_id: str, body: PlayerPlanIn) -> dict:
+        try:
+            orch_for(run_id).save_player_plan(run_id, body.assignments)
+        except BadPlan as error:
+            raise HTTPException(422, str(error))
         return OK
 
     @app.post("/api/runs/{run_id}/approve")

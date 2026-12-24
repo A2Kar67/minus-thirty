@@ -34,6 +34,8 @@ export interface RunState {
   /** Incidents received but not yet applied or rejected. */
   pendingIncidents: number;
   budget: { calls_used: number; limit: number } | null;
+  /** The person's own plan. The agents never see it. */
+  player: Plan | null;
   outcomes: Outcome[] | null;
   error: { message: string; retryable: boolean } | null;
 }
@@ -41,7 +43,7 @@ export interface RunState {
 export const initialState: RunState = {
   seen: new Set(), lastSeq: 0, phase: "idle", mode: null, model: null, city: null, noAction: null,
   round: null, thinking: null, feed: [], arguing: [], plan: null, preview: null, check: null,
-  awaitingVersion: null, approvedVersion: null, pendingIncidents: 0, budget: null, outcomes: null, error: null,
+  awaitingVersion: null, approvedVersion: null, pendingIncidents: 0, budget: null, player: null, outcomes: null, error: null,
 };
 
 export type Action = { type: "events"; events: RunEvent[] } | { type: "reset" };
@@ -55,8 +57,8 @@ export function reducer(state: RunState, action: Action): RunState {
 export function apply(prev: RunState, e: RunEvent): RunState {
   if (prev.seen.has(e.seq)) return prev;
   const s: RunState = { ...prev, seen: new Set(prev.seen).add(e.seq), lastSeq: Math.max(prev.lastSeq, e.seq) };
-  // Any later event means the run moved on from an error.
-  if (prev.phase === "error" && e.type !== "error") {
+  // Any later event means the run moved on from an error, except the person's own plan.
+  if (prev.phase === "error" && e.type !== "error" && e.type !== "player_plan") {
     s.phase = "running";
     s.error = null;
   }
@@ -102,6 +104,8 @@ export function apply(prev: RunState, e: RunEvent): RunState {
       return { ...s, thinking: null, pendingIncidents: Math.max(0, s.pendingIncidents - 1) };
     case "awaiting_approval":
       return { ...s, phase: "awaiting", thinking: null, awaitingVersion: e.payload.version };
+    case "player_plan":
+      return { ...s, player: e.payload.plan };
     case "approved":
       say(e);
       return { ...s, phase: "approved", thinking: null, awaitingVersion: null, approvedVersion: e.payload.version };

@@ -59,7 +59,7 @@
     background: var(--color-night); border-left: 1px solid var(--color-line);
   }
   .tabs { display: flex; gap: 1.5rem; padding: 0 1.25rem; border-bottom: 1px solid var(--color-line); }
-  .tabs button { padding: 0.7rem 0 0.6rem; border-bottom: 3px solid transparent; color: var(--color-mist); font-weight: 600; }
+  .tabs button { flex-shrink: 0; white-space: nowrap; padding: 0.7rem 0 0.6rem; border-bottom: 3px solid transparent; color: var(--color-mist); font-weight: 600; }
   .tabs button[aria-selected="true"] { color: var(--color-frost); border-color: var(--color-frost); }
   .scroller { overflow-y: auto; overscroll-behavior: contain; padding: 0 1.25rem; scrollbar-width: thin; scrollbar-color: var(--color-line) transparent; }
   .scroller:focus-visible { outline-offset: -3px; }
@@ -140,7 +140,24 @@
   .label-units { display: flex; gap: 0.55rem; margin-top: 0.15rem; font-size: 0.85rem; font-weight: 600; }
   .label-units > span { display: inline-flex; align-items: center; gap: 0.15rem; }
 
+  /* Your plan */
+  .kinds { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.4rem; margin-top: 0.4rem; padding: 0.5rem 0; background: var(--color-night); }
+  .kinds button { padding: 0.35rem 0.2rem; border: 1px solid #58728c; border-radius: 3px; font-size: 0.875rem; line-height: 1.2; color: var(--color-mist); }
+  .kinds b { font-family: var(--font-display); font-size: 1.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .kinds button:hover { border-color: var(--color-frost); }
+  .kinds button[aria-pressed="true"] { background: var(--color-frost); border-color: var(--color-frost); color: var(--color-night); font-weight: 600; }
+  .stepper { flex-shrink: 0; display: grid; grid-template-columns: 2.75rem 2rem 2.75rem; align-items: center; text-align: center; }
+  .stepper button { height: 2.75rem; border: 1px solid #58728c; border-radius: 3px; font-size: 1.4rem; line-height: 1; }
+  .stepper button:hover:not(:disabled) { border-color: var(--color-frost); }
+  .stepper button:disabled { color: #58728c; border-color: var(--color-line); }
+  .stepper output { font-family: var(--font-display); font-size: 1.75rem; font-weight: 700; line-height: 1; color: var(--color-mist); font-variant-numeric: tabular-nums; }
+  .stepper output[data-some] { color: var(--color-sodium); }
+
   /* Result */
+  .score { display: flex; align-items: center; gap: 0.7rem; margin: 0.5rem 0 0.3rem; font-size: 1.15rem; font-weight: 600; }
+  .score b, .score i { font-family: var(--font-display); font-size: 4.5rem; font-weight: 800; font-style: normal; line-height: 0.85; font-variant-numeric: tabular-nums; }
+  .score i { color: var(--color-mist); }
+  .score b[data-win] { color: var(--color-sodium); }
   .result { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
   .result th, .result td { padding: 0.5rem 0.4rem; text-align: right; vertical-align: top; }
   .result th[scope="row"], .result th:first-child { text-align: left; font-weight: 400; padding-left: 0; min-width: 7.5rem; line-height: 1.25; }
@@ -163,6 +180,9 @@
       grid-template: "top" auto "stage" 35% "time" auto "rail" minmax(0, 1fr) / minmax(0, 1fr);
     }
     .console[data-wide] { grid-template-rows: auto 30% auto minmax(0, 1fr); }
+    /* Placing equipment needs the room; the forecast stays one tab away. */
+    .console[data-placing] { grid-template-rows: auto 30% 0 minmax(0, 1fr); }
+    .console[data-placing] .timeline { display: none; }
     .topbar { flex-wrap: wrap; padding: 0.5rem 1rem; gap: 0.1rem 0.9rem; }
     .mode { order: 5; width: 100%; font-size: 0.85rem; }
     .rail { border-left: 0; border-top: 1px solid var(--color-line); }
@@ -177,9 +197,9 @@
     .label-temp { font-size: 1.15rem; }
     .label-pipe { font-size: 0.72rem; }
     .label-by { font-size: 0.7rem; margin: -0.1rem -0.25rem 0.1rem; padding-inline: 0.25rem; }
-    /* Four plans side by side with the measure above them, so no column is hidden. */
+    /* Plans side by side with the measure above them, so no column is hidden. */
     .result, .result thead, .result tbody { display: block; }
-    .result tr { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; padding: 0.35rem 0; }
+    .result tr { display: grid; grid-template-columns: repeat(var(--plans, 4), minmax(0, 1fr)); align-items: end; padding: 0.35rem 0; }
     .result th, .result td { padding: 0.15rem 0.35rem 0.15rem 0; text-align: left; }
     .result tbody td { align-self: start; padding: 0.15rem 0.35rem; margin-left: -0.35rem; }
     .result thead th:first-child { display: none; }

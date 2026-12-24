@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getHealth } from "@/lib/api";
+import type { Draft } from "@/lib/draft";
 import { arrivalHour, heatLevel, pipes, tempAt } from "@/lib/forecast";
 import { hasWebGL, useExerciseClock, useMedia, useRect } from "@/lib/hooks";
 import { AGENT, DISTRICTS, isAre, OUTCOME_NAME } from "@/lib/labels";
@@ -18,14 +19,16 @@ import { type LabelData, Labels } from "./Labels";
 import { PlanPanel } from "./PlanPanel";
 import { ResultPanel } from "./ResultPanel";
 import { type Source, Timeline } from "./Timeline";
+import { YourPlan } from "./YourPlan";
 
-type Tab = "discussion" | "plan" | "result";
-const TAB_NAME: Record<Tab, string> = { discussion: "Discussion", plan: "Plan", result: "Result" };
+type Tab = "you" | "discussion" | "plan" | "result";
+const TAB_NAME: Record<Tab, string> = { you: "Your plan", discussion: "Discussion", plan: "Plan", result: "Result" };
 const NO_UNITS: Assignment[] = [];
 const modeText = (mode: Mode, model: string | null) => (mode === "ai" ? `AI agents · ${model ?? "model not named"}` : "Demo mode · rule-based, no AI");
 
-function defaultTab(phase: Phase): Tab {
+function defaultTab(phase: Phase, competing: boolean): Tab {
   if (phase === "result") return "result";
+  if (!competing && (phase === "running" || phase === "awaiting")) return "you"; // the agents' plan would spoil the game
   return phase === "awaiting" || phase === "approved" ? "plan" : "discussion";
 }
 
@@ -87,6 +90,17 @@ export function Console() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [approvedSeq]);
 
+  // The person's own plan in the making. A reload brings back the last one that was locked in.
+  const [draft, setDraft] = useState<Draft>([]);
+  const lockedPlan = state.player;
+  useEffect(() => { setDraft([]); }, [id]);
+  useEffect(() => { if (lockedPlan) setDraft(lockedPlan.assignments); }, [lockedPlan]);
+
+  // A chosen tab holds until the run enters another phase.
+  const [tabChoice, setTabChoice] = useState<{ tab: Tab; phase: Phase } | null>(null);
+  const tab = tabChoice?.phase === state.phase ? tabChoice.tab : defaultTab(state.phase, lockedPlan !== null);
+  const placing = tab === "you";
+
   // What the timeline and the city show.
   const sources = useMemo<Source[]>(() => {
     if (state.outcomes) return state.outcomes.map((o) => ({ key: o.label, name: OUTCOME_NAME[o.label], outcome: o }));
@@ -95,7 +109,7 @@ export function Console() {
     if (state.noAction) list.push({ key: "no_action", name: OUTCOME_NAME.no_action, outcome: state.noAction });
     return list;
   }, [state.outcomes, state.preview, state.plan, state.noAction]);
-  const wanted = sweeping && clock.playing ? "no_action" : chosen;
+  const wanted = placing || (sweeping && clock.playing) ? "no_action" : chosen;
   const source = sources.find((s) => s.key === wanted) ?? sources[0] ?? null;
   const approved = approvedSeq !== null;
   const hour = clock.hour;
@@ -118,9 +132,10 @@ export function Console() {
   const focus = arguing.find((a) => a.strong)?.district ?? null;
 
   const city = state.city;
-  const vehicles = useMemo(() => (city && source ? source.outcome.plan.assignments.map((a) => ({
+  const units = placing ? draft : source?.outcome.plan.assignments ?? NO_UNITS;
+  const vehicles = useMemo(() => (city ? units.map((a) => ({
     kind: a.kind, count: a.count, target: a.target, arrival: arrivalHour(city, a),
-  })) : []), [city, source]);
+  })) : []), [city, units]);
 
   const view = useMemo<CityView | null>(() => {
     if (!free) return null;
@@ -149,22 +164,19 @@ export function Console() {
     return [
       ...DISTRICTS.map((d): LabelData => ({
         id: d, temp: tempAt(o, d, hour, city.step_minutes), pipes: pipes(o, d, city), closed: closed.includes(d),
-        units: small ? NO_UNITS : o.plan.assignments.filter((a) => a.target === d),
+        units: small ? NO_UNITS : units.filter((a) => a.target === d),
         by: speaker?.districts.includes(d) ? { agent: speaker.agent, stance: speaker.stance } : null,
         delay: live ? blackoutDelay(d) : 0,
       })),
       {
         id: "plant", temp: null, pipes: null, closed: false, by: null, delay: 0,
-        units: small ? NO_UNITS : o.plan.assignments.filter((a) => a.target === "plant"),
+        units: small ? NO_UNITS : units.filter((a) => a.target === "plant"),
         note: restored === null ? "Shut down" : hour >= restored ? "Running again" : small ? "Shut down" : `Back in ${Math.round((restored - hour) * 10) / 10} h`,
       },
     ];
-  }, [source, city, hour, closed, state.arguing, state.phase, liveStart, reduced, small]);
+  }, [source, city, hour, closed, state.arguing, state.phase, liveStart, reduced, small, units]);
 
-  // A chosen tab holds until the run enters another phase.
-  const [tabChoice, setTabChoice] = useState<{ tab: Tab; phase: Phase } | null>(null);
-  const tab = tabChoice?.phase === state.phase ? tabChoice.tab : defaultTab(state.phase);
-  const tabs: Tab[] = state.outcomes ? ["result", "plan", "discussion"] : ["discussion", "plan"];
+  const tabs: Tab[] = state.outcomes ? ["result", "plan", "discussion"] : approved ? ["discussion", "plan"] : ["you", "discussion", "plan"];
 
   // The pressed button disappears when the run starts or a plan is approved, so move focus on.
   const liveApproval = approvedSeq !== null && approvedSeq > historySeq;
@@ -175,13 +187,13 @@ export function Console() {
     }
   }, [liveStart, liveApproval, tab]);
 
-  const caption = !source ? "" : approved
+  const caption = !source ? "" : placing ? "Forecast if nobody acts. Your units are on the map; their effect stays hidden." : approved
     ? (state.outcomes ? `Simulated day: ${source.name.toLowerCase()}` : "Simulated day with the approved plan")
     : source.key === "no_action" ? "Forecast if nobody acts. Drag to look ahead."
     : `Forecast with ${source.name.toLowerCase()}. Nothing has moved yet.`;
 
   return (
-    <main className={intro ? "console is-intro" : "console"} data-wide={state.phase === "result" || undefined}>
+    <main className={intro ? "console is-intro" : "console"} data-wide={state.phase === "result" || undefined} data-placing={(!intro && placing) || undefined}>
       {view && webgl !== null && <City view={view} flat={flat} lowPower={small || coarse} onFail={() => setWebgl(false)} />}
       {!intro && <Labels items={labels} hour={hour} refs={labelRefs.current} />}
       <div ref={stage} className="stage" />
@@ -200,7 +212,7 @@ export function Console() {
           ) : (
             <>
               <p className="max-w-[33rem] text-xl leading-snug text-pretty max-md:text-lg">
-                Rehearse the night a city&apos;s only heating plant fails at −30 °C: city services argue over too little equipment, a simulation checks their plan, and you approve it.
+                Rehearse the night a city&apos;s only heating plant fails at −30 °C: AI agents argue over too little equipment. You get the same equipment. Can you save more people than they do?
               </p>
               <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
                 <button type="button" className="btn-main btn-big" disabled={load === "checking" || load === "starting"} onClick={() => void run.start()}>
@@ -227,7 +239,7 @@ export function Console() {
           {run.connection === "reconnecting" && <p role="status" className="lost">Connection lost. Reconnecting; nothing will be missed.</p>}
 
           {source && (
-            <Timeline sources={sources} source={source} hour={hour} playing={clock.playing} caption={caption} short={approved ? "" : sources.length > 1 ? "Forecast" : "Forecast if nobody acts"}
+            <Timeline sources={placing ? [source] : sources} source={source} hour={hour} playing={clock.playing} caption={caption} short={approved ? "" : sources.length > 1 ? "Forecast" : "Forecast if nobody acts"}
               onSource={(k) => { setSweeping(false); setChosen(k); }}
               onHour={(h) => { setSweeping(false); setHour(h); }}
               onPlay={() => {
@@ -250,14 +262,15 @@ export function Console() {
                   {TAB_NAME[t]}{t === "plan" && state.plan ? ` ${state.plan.version}` : ""}
                 </button>
               ))}
-              {state.thinking && tab !== "discussion" && <span className="ml-auto self-center text-sm text-mist">{AGENT[state.thinking].name} {isAre(state.thinking)} thinking</span>}
+              {state.thinking && tab !== "discussion" && <span className="ml-auto min-w-0 self-center truncate text-sm text-mist max-md:hidden">{AGENT[state.thinking].name} {isAre(state.thinking)} thinking</span>}
             </div>
             <div id="panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="flex min-h-0 flex-1 flex-col">
+              {placing && id && <YourPlan state={state} runId={id} draft={draft} onDraft={setDraft} onLocked={() => setTabChoice(state.phase === "awaiting" ? null : { tab: "discussion", phase: state.phase })} />}
               {tab === "discussion" && <Feed items={state.feed} thinking={state.thinking} />}
               {tab === "plan" && <PlanPanel state={state} />}
               {tab === "result" && state.outcomes && source && <ResultPanel outcomes={state.outcomes} shown={source.key} onShow={setChosen} />}
             </div>
-            {id && <Decision state={state} runId={id} onLeave={run.leave} />}
+            {id && <Decision state={state} placing={placing} runId={id} onLeave={run.leave} />}
             <Announcer feed={state.feed} from={historySeq} />
           </section>
         </>

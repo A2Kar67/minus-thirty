@@ -1,4 +1,4 @@
-import type { Health, RunView } from "./types";
+import type { Health, Order, RunView } from "./types";
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
@@ -26,5 +26,6 @@ export const startRun = () => call<RunView>("/api/runs", {});
 export const getRun = (id: string) => call<RunView>(`/api/runs/${encodeURIComponent(id)}`);
 const post = (id: string, action: string, body: object) => call<{ ok: boolean }>(`/api/runs/${encodeURIComponent(id)}/${action}`, body);
 export const sendIncident = (id: string, text: string) => post(id, "incidents", { text });
+export const savePlan = (id: string, assignments: Order[]) => post(id, "my-plan", { assignments });
 export const approve = (id: string, version: number) => post(id, "approve", { version });
 export const retry = (id: string) => post(id, "retry", {});
