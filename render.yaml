@@ -1,0 +1,7 @@
+# Public demo without an AI key: rule-based agents, labelled "Demo mode" on screen.
+services:
+  - type: web
+    name: minus-thirty
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
