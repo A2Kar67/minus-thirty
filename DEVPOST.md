@@ -23,17 +23,22 @@ You can type an incident in plain words, and the agents revise the plan. Nothing
 - **Web:** Next.js, React, TypeScript, Tailwind CSS. The 3D city is drawn with Three.js through React Three Fiber.
 - **Server:** FastAPI, Pydantic and SQLite. Every step is a saved event streamed to the browser, so a reload continues the same run.
 - **Agents:** structured answers are validated; an unreadable one gets one retry. A run stops at 25 calls.
-- **Model:** Google Gemini, [gemini-helium or gemini-3.5-flash-lite: the one in the video]. Before each turn, code tests single changes to the plan and tells the agents what each would cost; the agents choose what to argue.
+- **Model:** Google Gemini, gemini-3.5-flash-lite. Before each turn, code tests single changes to the plan and tells the agents what each would cost; the agents choose what to argue.
 - **Simulation:** a simple building-cooling formula for eight districts over 24 hours, in half-hour steps.
 
 ## Challenges we ran into
-[Write your own. True candidates: free AI limits forced a fixed call budget; agents must not invent numbers, so only the simulation supplies them.]
+- **Invented numbers.** Language models make up figures easily. In Minus Thirty only the simulation supplies them, and a plan that breaks a rule goes back to the dispatcher.
+- **Repetitive arguments.** The first agents repeated each other. Now code tests possible changes before each turn, so agents argue about real options with real prices.
+- **Free AI limits.** The provider is sometimes overloaded, so calls are retried and every run has a fixed budget.
 
 ## Accomplishments that we're proud of
-[Write your own.]
+- You can play against the agents on equal terms, and the same code scores both sides.
+- The agents do not always win, and the result screen says so.
+- 150 automated tests cover the server and the simulation.
 
 ## What we learned
-[Write your own.]
+- AI agents argue better when ordinary code gives them checked facts.
+- There is no plan that is best for everyone: helping one district faster leaves another one colder.
 
 ## What's next
 Let an emergency planner try it and tell us what is wrong. Then let a class or a city service enter its own districts.
@@ -42,8 +47,8 @@ Let an emergency planner try it and tell us what is wrong. Then let a class or a
 The city and its parameters are illustrative. No emergency service has tested it. It must not be used to run a real emergency.
 
 ## Tools and AI disclosure
-Next.js, React, TypeScript, Tailwind CSS, Three.js, React Three Fiber, Sofia Sans, FastAPI, Uvicorn, Pydantic, SQLite, HTTPX, Google Gen AI SDK, [FreeLLMAPI, only if you used it].
-Claude Code, an AI coding tool, helped with the idea, design, code and drafts of this text. The team [describe your own part truthfully]. The project was started on 20 December 2026, during the hackathon.
+Next.js, React, TypeScript, Tailwind CSS, Three.js, React Three Fiber, Sofia Sans, FastAPI, Uvicorn, Pydantic, SQLite, HTTPX, Google Gen AI SDK.
+Claude Code, an AI coding tool, wrote most of the code and the drafts of this text, and helped with the idea and design. Zhandos worked on the idea. Askar was responsible for the code part. In the demo video the agents' replies are live, but a script made the player's clicks and the recording. The project was started on 20 December 2026, during the hackathon.
 
 ## Before you submit
 - [ ] Video shows real AI mode and is under 3 minutes
