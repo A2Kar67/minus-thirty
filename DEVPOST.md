@@ -5,7 +5,7 @@ Not submitted. Replace every [bracket] first.
 **Name:** Minus Thirty
 **Tagline:** The heating plant failed at -30 °C. Can you save more people than four AI agents?
 **Track:** AI, Agentic Systems, Cybersecurity, and Dev Tools
-**Team:** [both members, added on Devpost]
+**Team:** solo entry
 **Video:** [YouTube or Vimeo link, embedding on]
 **Code:** [public repository link]
 
@@ -48,7 +48,7 @@ The city and its parameters are illustrative. No emergency service has tested it
 
 ## Tools and AI disclosure
 Next.js, React, TypeScript, Tailwind CSS, Three.js, React Three Fiber, Sofia Sans, FastAPI, Uvicorn, Pydantic, SQLite, HTTPX, Google Gen AI SDK.
-Claude Code, an AI coding tool, wrote most of the code and the drafts of this text, and helped with the idea and design. Zhandos worked on the idea. Askar was responsible for the code part. In the demo video the agents' replies are live, but a script made the player's clicks and the recording. The project was started on 20 December 2026, during the hackathon.
+Claude Code, an AI coding tool, wrote most of the code and the drafts of this text, and helped with the idea and design. This is a solo entry by Askar, who was responsible for the code part. A friend, Zhandos, helped with the idea. In the demo video the agents' replies are live, but a script made the player's clicks and the recording. The project was started on 20 December 2026, during the hackathon.
 
 ## Before you submit
 - [ ] Video shows real AI mode and is under 3 minutes
